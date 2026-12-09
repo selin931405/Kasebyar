@@ -71,7 +71,7 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      DashboardPage(customers: customers, entries: entries, onAdd: _addEntry),
+      DashboardPage(customers: customers, entries: entries, onAdd: _addEntry, onAddCustomer: _addCustomer),
       CustomersPage(customers: customers, onAdd: _addCustomer),
       TransactionsPage(entries: entries, onAdd: _addEntry),
       const ReportsPage(),
@@ -202,6 +202,7 @@ class DashboardPage extends StatelessWidget {
   final List<Customer> customers;
   final List<BusinessEntry> entries;
   final VoidCallback onAdd;
+  final VoidCallback onAddCustomer;
 
   @override
   Widget build(BuildContext context) => ListView(
@@ -216,8 +217,7 @@ class DashboardPage extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('نمای کلی کسب‌وکار', style: TextStyle(color: Colors.white70, fontSize: 13)),
           const SizedBox(height: 8),
-          const Text('امروز، روز خوبیه برای
-مدیریت بهتر کسب‌وکارت!', style: TextStyle(color: Colors.white, fontSize: 21, height: 1.5, fontWeight: FontWeight.bold)),
+          const Text('امروز، روز خوبیه برای\nمدیریت بهتر کسب‌وکارت!', style: TextStyle(color: Colors.white, fontSize: 21, height: 1.5, fontWeight: FontWeight.bold)),
           const SizedBox(height: 18),
           Row(children: [
             Expanded(child: _heroStat('فروش ثبت‌شده', '۲٬۴۵۰٬۰۰۰', Icons.trending_up)),
@@ -232,7 +232,7 @@ class DashboardPage extends StatelessWidget {
       Row(children: [
         Expanded(child: _QuickAction(icon: Icons.add_card_rounded, title: 'ثبت دریافت', color: forest, onTap: onAdd)),
         const SizedBox(width: 10),
-        Expanded(child: _QuickAction(icon: Icons.person_add_alt_1, title: 'مشتری جدید', color: const Color(0xFFB27B22), onTap: () => Navigator.of(context).findAncestorStateOfType<_MainShellState>()?._addCustomer())),
+        Expanded(child: _QuickAction(icon: Icons.person_add_alt_1, title: 'مشتری جدید', color: const Color(0xFFB27B22), onTap: onAddCustomer)),
         const SizedBox(width: 10),
         Expanded(child: _QuickAction(icon: Icons.inventory_2_outlined, title: 'ثبت هزینه', color: const Color(0xFF527A9A), onTap: onAdd)),
       ]),
