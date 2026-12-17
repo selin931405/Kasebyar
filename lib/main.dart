@@ -318,7 +318,7 @@ class TransactionsPage extends StatelessWidget {
   final VoidCallback onAdd;
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(18), children: [
-    SectionHeading('تراکنش‌ها', subtitle: 'ثبت و پیگیری دریافت‌ها و پرداخت‌ها'),
+    const SectionHeading('تراکنش‌ها', subtitle: 'ثبت و پیگیری دریافت‌ها و پرداخت‌ها'),
     const SizedBox(height: 14),
     ...entries.map((e) => TransactionTile(entry: e)),
     const SizedBox(height: 12),
