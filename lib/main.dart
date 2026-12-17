@@ -198,7 +198,7 @@ class BusinessEntry {
 }
 
 class DashboardPage extends StatelessWidget {
-  const DashboardPage({super.key, required this.customers, required this.entries, required this.onAdd});
+  const DashboardPage({super.key, required this.customers, required this.entries, required this.onAdd, required this.onAddCustomer});
   final List<Customer> customers;
   final List<BusinessEntry> entries;
   final VoidCallback onAdd;
@@ -280,7 +280,7 @@ class _QuickAction extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 5),
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFE8EDE9))),
       child: Column(children: [
-        CircleAvatar(backgroundColor: color.withOpacity(.10), child: Icon(icon, color: color)),
+        CircleAvatar(backgroundColor: color.withValues(alpha: .10), child: Icon(icon, color: color)),
         const SizedBox(height: 8),
         Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
       ]),
@@ -340,7 +340,7 @@ class ReportsPage extends StatelessWidget {
   ]);
   Widget _reportCard(String title, String value, IconData icon, Color color) => Card(
     elevation: 0, color: Colors.white, margin: const EdgeInsets.only(bottom: 10),
-    child: ListTile(leading: CircleAvatar(backgroundColor: color.withOpacity(.1), child: Icon(icon, color: color)), title: Text(title), subtitle: Text(value, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: ink))),
+    child: ListTile(leading: CircleAvatar(backgroundColor: color.withValues(alpha: .1), child: Icon(icon, color: color)), title: Text(title), subtitle: Text(value, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: ink))),
   );
 }
 
