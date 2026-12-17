@@ -238,7 +238,9 @@ class DashboardPage extends StatelessWidget {
           child: Center(child: Text('هنوز تراکنشی ثبت نکرده‌ای. اطلاعات خودت را از اینجا وارد کن.', style: TextStyle(color: muted, fontSize: 12))),
         )
       else
-        ...entries.take(4).map((e) => TransactionTile(entry: e)),
+        if (entries.isEmpty)
+        const _EmptyState(message: 'هنوز تراکنشی ثبت نکرده‌ای.'),
+      ...entries.take(4).map((e) => TransactionTile(entry: e)),
       const SizedBox(height: 18),
       const SectionHeading('یادآوری مهم', subtitle: 'اطلاعاتت را مرتب و به‌روز نگه دار'),
       const SizedBox(height: 10),
@@ -300,6 +302,8 @@ class CustomersPage extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: 28),
         child: Center(child: Text('هنوز مشتری‌ای ثبت نشده است. مشتری‌های خودت را اضافه کن.', style: TextStyle(color: muted))),
       ),
+    if (customers.isEmpty)
+      const _EmptyState(message: 'هنوز مشتری‌ای ثبت نکرده‌ای.'),
     ...customers.map((c) => Card(
       elevation: 0, color: Colors.white, margin: const EdgeInsets.only(bottom: 9),
       child: ListTile(
@@ -329,6 +333,8 @@ class TransactionsPage extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: 28),
         child: Center(child: Text('هنوز تراکنشی ثبت نشده است. دریافت‌ها و پرداخت‌های خودت را ثبت کن.', style: TextStyle(color: muted))),
       ),
+    if (entries.isEmpty)
+      const _EmptyState(message: 'هنوز تراکنشی ثبت نکرده‌ای.'),
     ...entries.map((e) => TransactionTile(entry: e)),
     const SizedBox(height: 12),
     FilledButton.icon(onPressed: onAdd, icon: const Icon(Icons.add), label: const Text('ثبت تراکنش جدید')),
@@ -365,6 +371,47 @@ class SectionHeading extends StatelessWidget {
       Text(subtitle!, style: const TextStyle(fontSize: 11, color: muted)),
     ],
   ]);
+}
+
+
+int _parseAmount(String value) {
+  const persian = '۰۱۲۳۴۵۶۷۸۹';
+  const arabic = '٠١٢٣٤٥٦٧٨٩';
+  var normalized = value;
+  for (var i = 0; i < 10; i++) {
+    normalized = normalized.replaceAll(persian[i], '$i').replaceAll(arabic[i], '$i');
+  }
+  return int.tryParse(normalized.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+}
+
+String _totalAmount(Iterable<BusinessEntry> items) =>
+    items.fold<int>(0, (sum, item) => sum + _parseAmount(item.amount)).toString();
+
+String _netAmount(Iterable<BusinessEntry> items) {
+  final income = items.where((e) => e.income);
+  final expenses = items.where((e) => !e.income);
+  final total = income.fold<int>(0, (sum, e) => sum + _parseAmount(e.amount)) -
+      expenses.fold<int>(0, (sum, e) => sum + _parseAmount(e.amount));
+  return total.toString();
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({required this.message});
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(18),
+    margin: const EdgeInsets.only(bottom: 12),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: const Color(0xFFE8EDE9)),
+    ),
+    child: Text(message, textAlign: TextAlign.center,
+      style: const TextStyle(color: muted, height: 1.6)),
+  );
 }
 
 class TransactionTile extends StatelessWidget {
