@@ -67,7 +67,7 @@ class _MainShellState extends State<MainShell> {
       DashboardPage(customers: customers, entries: entries, onAdd: _addEntry, onAddCustomer: _addCustomer),
       CustomersPage(customers: customers, onAdd: _addCustomer),
       TransactionsPage(entries: entries, onAdd: _addEntry),
-      const ReportsPage(),
+      ReportsPage(entries: entries),
     ];
     return Scaffold(
       appBar: AppBar(
@@ -342,16 +342,19 @@ class TransactionsPage extends StatelessWidget {
 }
 
 class ReportsPage extends StatelessWidget {
-  const ReportsPage({super.key});
+  const ReportsPage({super.key, required this.entries});
+  final List<BusinessEntry> entries;
+
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(18), children: [
     const SectionHeading('گزارش‌ها', subtitle: 'خلاصه‌ای از وضعیت مالی کسب‌وکار'),
     const SizedBox(height: 14),
-    _reportCard('فروش کل', '۰ تومان', Icons.show_chart, forest),
-    _reportCard('هزینه‌های ثبت‌شده', '۰ تومان', Icons.account_balance_wallet_outlined, const Color(0xFFB27B22)),
-    _reportCard('مانده خالص', '۰ تومان', Icons.savings_outlined, const Color(0xFF527A9A)),
+    _reportCard('فروش / دریافت کل', '${_totalAmount(entries.where((e) => e.income))} تومان', Icons.show_chart, forest),
+    _reportCard('هزینه / پرداخت کل', '${_totalAmount(entries.where((e) => !e.income))} تومان', Icons.account_balance_wallet_outlined, const Color(0xFFB27B22)),
+    _reportCard('مانده خالص', '${_netAmount(entries)} تومان', Icons.savings_outlined, const Color(0xFF527A9A)),
     const SizedBox(height: 12),
-    const Text('گزارش‌ها پس از ثبت اطلاعات واقعی کسب‌وکارت به‌روزرسانی می‌شوند. در این نسخه اطلاعات با بستن برنامه پاک می‌شوند.', style: TextStyle(color: muted, height: 1.7, fontSize: 12)),
+    if (entries.isEmpty)
+      const _EmptyState(message: 'هنوز تراکنشی ثبت نکرده‌ای. با ثبت دریافت‌ها و پرداخت‌ها، گزارش‌ها محاسبه می‌شوند.'),
   ]);
   Widget _reportCard(String title, String value, IconData icon, Color color) => Card(
     elevation: 0, color: Colors.white, margin: const EdgeInsets.only(bottom: 10),
