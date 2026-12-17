@@ -57,16 +57,9 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int selected = 0;
-  final List<Customer> customers = [
-    Customer('فروشگاه بهار', '09123456781', '۳٬۸۰۰٬۰۰۰'),
-    Customer('پخش سپیدار', '09123456782', '۱٬۲۵۰٬۰۰۰'),
-    Customer('مریم احمدی', '09123456783', '۰'),
-  ];
-  final List<BusinessEntry> entries = [
-    BusinessEntry('فروش روزانه', 'امروز، ۱۰:۳۰', '۲٬۴۵۰٬۰۰۰', true),
-    BusinessEntry('خرید لوازم', 'دیروز، ۱۶:۱۵', '۸۶۰٬۰۰۰', false),
-    BusinessEntry('دریافت از مشتری', 'دیروز، ۱۲:۰۵', '۱٬۲۰۰٬۰۰۰', true),
-  ];
+  // اطلاعات از ابتدا خالی هستند؛ کاربر اطلاعات واقعی کسب‌وکارش را ثبت می‌کند.
+  final List<Customer> customers = [];
+  final List<BusinessEntry> entries = [];
 
   @override
   Widget build(BuildContext context) {
@@ -220,7 +213,7 @@ class DashboardPage extends StatelessWidget {
           const Text('امروز، روز خوبیه برای\nمدیریت بهتر کسب‌وکارت!', style: TextStyle(color: Colors.white, fontSize: 21, height: 1.5, fontWeight: FontWeight.bold)),
           const SizedBox(height: 18),
           Row(children: [
-            Expanded(child: _heroStat('فروش ثبت‌شده', '۲٬۴۵۰٬۰۰۰', Icons.trending_up)),
+            Expanded(child: _heroStat('فروش ثبت‌شده', '۰', Icons.trending_up)),
             Container(width: 1, height: 45, color: Colors.white24),
             Expanded(child: _heroStat('تعداد مشتریان', customers.length.toString(), Icons.people_alt_outlined)),
           ]),
@@ -239,7 +232,13 @@ class DashboardPage extends StatelessWidget {
       const SizedBox(height: 22),
       const SectionHeading('آخرین تراکنش‌ها', subtitle: 'آخرین تغییرات مالی کسب‌وکارت'),
       const SizedBox(height: 8),
-      ...entries.take(4).map((e) => TransactionTile(entry: e)),
+      if (entries.isEmpty)
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 18),
+          child: Center(child: Text('هنوز تراکنشی ثبت نکرده‌ای. اطلاعات خودت را از اینجا وارد کن.', style: TextStyle(color: muted, fontSize: 12))),
+        )
+      else
+        ...entries.take(4).map((e) => TransactionTile(entry: e)),
       const SizedBox(height: 18),
       const SectionHeading('یادآوری مهم', subtitle: 'اطلاعاتت را مرتب و به‌روز نگه دار'),
       const SizedBox(height: 10),
@@ -296,6 +295,11 @@ class CustomersPage extends StatelessWidget {
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(18), children: [
     SectionHeading('مشتریان', subtitle: '${customers.length} مشتری ثبت‌شده'),
     const SizedBox(height: 14),
+    if (customers.isEmpty)
+      const Padding(
+        padding: EdgeInsets.symmetric(vertical: 28),
+        child: Center(child: Text('هنوز مشتری‌ای ثبت نشده است. مشتری‌های خودت را اضافه کن.', style: TextStyle(color: muted))),
+      ),
     ...customers.map((c) => Card(
       elevation: 0, color: Colors.white, margin: const EdgeInsets.only(bottom: 9),
       child: ListTile(
@@ -320,6 +324,11 @@ class TransactionsPage extends StatelessWidget {
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(18), children: [
     const SectionHeading('تراکنش‌ها', subtitle: 'ثبت و پیگیری دریافت‌ها و پرداخت‌ها'),
     const SizedBox(height: 14),
+    if (entries.isEmpty)
+      const Padding(
+        padding: EdgeInsets.symmetric(vertical: 28),
+        child: Center(child: Text('هنوز تراکنشی ثبت نشده است. دریافت‌ها و پرداخت‌های خودت را ثبت کن.', style: TextStyle(color: muted))),
+      ),
     ...entries.map((e) => TransactionTile(entry: e)),
     const SizedBox(height: 12),
     FilledButton.icon(onPressed: onAdd, icon: const Icon(Icons.add), label: const Text('ثبت تراکنش جدید')),
@@ -332,11 +341,11 @@ class ReportsPage extends StatelessWidget {
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(18), children: [
     const SectionHeading('گزارش‌ها', subtitle: 'خلاصه‌ای از وضعیت مالی کسب‌وکار'),
     const SizedBox(height: 14),
-    _reportCard('فروش کل', '۲٬۴۵۰٬۰۰۰ تومان', Icons.show_chart, forest),
-    _reportCard('هزینه‌های ثبت‌شده', '۸۶۰٬۰۰۰ تومان', Icons.account_balance_wallet_outlined, const Color(0xFFB27B22)),
-    _reportCard('مانده خالص نمونه', '۱٬۵۹۰٬۰۰۰ تومان', Icons.savings_outlined, const Color(0xFF527A9A)),
+    _reportCard('فروش کل', '۰ تومان', Icons.show_chart, forest),
+    _reportCard('هزینه‌های ثبت‌شده', '۰ تومان', Icons.account_balance_wallet_outlined, const Color(0xFFB27B22)),
+    _reportCard('مانده خالص', '۰ تومان', Icons.savings_outlined, const Color(0xFF527A9A)),
     const SizedBox(height: 12),
-    const Text('این اعداد صرفاً داده‌های نمایشی نسخه اولیه هستند و هنوز به ذخیره‌سازی دائمی متصل نشده‌اند.', style: TextStyle(color: muted, height: 1.7, fontSize: 12)),
+    const Text('گزارش‌ها پس از ثبت اطلاعات واقعی کسب‌وکارت به‌روزرسانی می‌شوند. در این نسخه اطلاعات با بستن برنامه پاک می‌شوند.', style: TextStyle(color: muted, height: 1.7, fontSize: 12)),
   ]);
   Widget _reportCard(String title, String value, IconData icon, Color color) => Card(
     elevation: 0, color: Colors.white, margin: const EdgeInsets.only(bottom: 10),
